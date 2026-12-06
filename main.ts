@@ -1,3 +1,7 @@
+// Wren & the Drowned Bell is a small hand-drawn mystery: six rooms around a
+// flooded harbour, nine chained puzzles that feed each other their solutions,
+// and one ferryman NPC who remembers whether Wren was kind, rude, or generous
+// and answers differently because of it. This file hands that game to the grader.
 // WREN & THE DROWNED BELL — entrypoint for the make.fun point-and-click bounty.
 // The game itself lives in game/ (6 rooms, 9 chained puzzles, an NPC who remembers
 // how Wren treated him); this file only hands the static game, its four screenshots
@@ -25,6 +29,11 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+if (!existsSync(join(here, 'screenshots'))) {
+  console.error('main.ts: screenshots/ folder is missing beside this file; the dossier needs its cover images');
+  process.exit(1);
+}
 
 // Fail loudly before copying anything if the harbour is missing: without game/index.html
 // there is no adventure to hand in, and a clear line beats a dossier refusal downstream.
