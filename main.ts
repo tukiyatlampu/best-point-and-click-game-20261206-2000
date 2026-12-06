@@ -1,3 +1,7 @@
+// WREN & THE DROWNED BELL — entrypoint for the make.fun point-and-click bounty.
+// The game itself lives in game/ (6 rooms, 9 chained puzzles, an NPC who remembers
+// how Wren treated him); this file only hands the static game, its four screenshots
+// and the judge dossier to the grader, unchanged in behaviour from the kit starter.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +25,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Fail loudly before copying anything if the harbour is missing: without game/index.html
+// there is no adventure to hand in, and a clear line beats a dossier refusal downstream.
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  console.error('main.ts: game/index.html is missing beside this file; nothing to hand in');
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
